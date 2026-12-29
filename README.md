@@ -4,9 +4,24 @@ Asistente **informativo** para decisiones de **Survivor Liga MX** y pronósticos
 de partidos (1X2, Over/Under, BTTS, marcador). **No apuesta ni envía picks
 automáticos**: toda salida es informativa y para revisión humana.
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![CI](https://github.com/CAILLOU77/survivor-ligamx-bot/workflows/CI%2FCD/badge.svg)
-![Coverage](https://img.shields.io/badge/coverage-view_logs-green)
+## Caso de QA · Evitar cálculos repetidos
+
+[Caché en Python](src/cache_ttl.py) · [Pruebas de regresión](tests/test_cache_robustez.py) · [GitHub Actions](https://github.com/CAILLOU77/survivor-ligamx-bot/actions/workflows/ci.yml) · [Liga MX API](https://github.com/CAILLOU77/ligamx-api)
+
+El test llama tres veces a una función y cuenta cuántas veces se ejecuta el cálculo. Dos diccionarios con los mismos datos deben compartir la entrada de caché aunque sus claves lleguen en otro orden.
+
+| Paso | Lista | Configuración | Cálculos acumulados |
+| --- | --- | --- | ---: |
+| Primera consulta | `[1, 2]` | `{"a": 1, "b": 2}` | 1 |
+| Mismas claves en otro orden | `[1, 2]` | `{"b": 2, "a": 1}` | 1 |
+| Cambia un valor | `[1, 3]` | `{"a": 1, "b": 2}` | 2 |
+
+Para reproducir el caso con Python 3.12, desde la raíz del repositorio y con un entorno virtual activo:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q tests/test_cache_robustez.py -k distingue_argumentos
+```
 
 ## Arquitectura (ESPN + Poisson)
 
@@ -14,25 +29,9 @@ Tras descartar las APIs de momios como fuente primaria (no cubrían bien Liga MX
 o eran de pago caro), el sistema usa **datos públicos gratuitos + un modelo
 estadístico**. Las predicciones salen de **resultados reales**, no de momios.
 
-```
-ESPN API (gratis, sin key) ─┐
-TheSportsDB (gratis, respaldo) ─┤→ fuentes_datos (redundancia + caché)
-                                 │
-                                 ▼
-                         poisson_model (Dixon-Coles)
-                         fuerza de equipos: recencia + shrinkage
-                                 │
-ESPN fixtures ───────────────────┼──────────────┐
-                                 ▼              ▼
-                          motor_pronosticos   tabla_posiciones (motivación)
-                                 │
-              ┌──────────────────┼───────────────────────┐
-              ▼                  ▼                        ▼
-        /predicciones        /survivor                Telegram
-        1X2·O/U·BTTS         pick "no perder"          (informativo)
-                                 ▲
-                  (opcional) comparador_mercado ── momios reales odds-api.io
-```
+1. **Entrada.** Se reúnen partidos y resultados de distintas fuentes. Si falla la principal, se consulta una alternativa o la caché.
+2. **Cálculo.** El modelo de Poisson estima la distribución de goles. El motor combina esa información con el calendario y la tabla de posiciones.
+3. **Salida.** La API publica los análisis en `/predicciones` y `/survivor`. El envío por Telegram es opcional.
 
 - **Sin scraping, sin bypass.** Solo APIs públicas/gratuitas.
 - **Redundancia:** ESPN → TheSportsDB → caché local.
@@ -72,7 +71,7 @@ Requiere **Python 3.12** (ver `runtime.txt`).
 git clone https://github.com/CAILLOU77/survivor-ligamx-bot.git
 cd survivor-ligamx-bot
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env            # edita y rellena lo que uses (opcional)
 python3 -m pytest tests/        # verificar (todos los tests deben pasar)
 ```
