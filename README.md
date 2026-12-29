@@ -1,3 +1,7 @@
+[![Survivor Liga MX · Mismas claves · otro orden](portada.svg)](https://caillou77.github.io/CAILLOU77/#proyectos)
+
+[![Pruebas](https://github.com/CAILLOU77/survivor-ligamx-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/CAILLOU77/survivor-ligamx-bot/actions/workflows/ci.yml) · [Portafolio](https://caillou77.github.io/CAILLOU77/#proyectos) · [English](https://caillou77.github.io/CAILLOU77/en.html)
+
 # Survivor Liga MX Bot
 
 Asistente **informativo** para decisiones de **Survivor Liga MX** y pronósticos
@@ -198,3 +202,8 @@ scraping), `scripts/rss_lesiones_ligamx.py` (lesiones vía RSS) y
 - No se commitea `.env`, `data/`, `reports/` ni logs. No se imprimen secretos.
 - Más comandos en [`COMMANDS.md`](COMMANDS.md); historial en
   [`CHANGELOG.md`](CHANGELOG.md).
+
+
+## English overview
+
+See tests/test_cache_robustez.py for an isolated check of dictionary order and cache keys. Reordering fields should not trigger another computation.

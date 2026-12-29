@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 172" width="960" height="172">
+    <title>Survivor Liga MX · Mismas claves · otro orden</title>
+    <rect width="960" height="172" fill="#243951" rx="7"/>
+    <circle cx="554" cy="139" r="52" fill="#ff885c"/>
+    <path d="M0 140Q140 120 285 145T560 133T960 143V172H0" fill="#40868a"/>
+    <path d="M0 151Q130 125 270 151T560 147T960 146V172H0" fill="#175362"/>
+    <path d="M0 158Q160 145 320 159T700 151T960 158V172H0" fill="#0a263b"/>
+    <text x="32" y="72" font-size="49" font-family="DejaVu Serif" fill="#fff0d3">Survivor Liga MX</text>
+    <text x="35" y="109" font-size="20" font-family="DejaVu Sans" fill="#ffcf9e">Python  /  Caché  /  Regresión</text>
+    <text x="779" y="70" text-anchor="middle" font-size="34" font-family="DejaVu Sans Mono" fill="#ffb78a">AB  ⇄  BA</text>
+    <text x="779" y="104" text-anchor="middle" font-size="18" font-family="DejaVu Sans" fill="#fff0d3">Mismas claves · otro orden</text>
+    </svg>
