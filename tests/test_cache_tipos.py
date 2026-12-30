@@ -22,10 +22,27 @@ def test_expira_en_el_limite_exacto() -> None:
     def dato():
         return object()
 
-    with patch("src.cache_ttl.time.monotonic", side_effect=[10.0, 19.99, 20.0]):
+    with patch("src.cache_ttl.time.monotonic", return_value=10.0) as reloj:
         inicio = dato()
+        reloj.return_value = 19.99
         assert dato() is inicio
+        reloj.return_value = 20.0
         assert dato() is not inicio
+
+
+def test_calculo_lento_conserva_todo_el_ttl() -> None:
+    with patch("src.cache_ttl.time.monotonic", return_value=100.0) as reloj:
+
+        @ttl_cache(5)
+        def calcular():
+            reloj.return_value += 8.0
+            return object()
+
+        primero = calcular()
+        reloj.return_value = 112.99
+        assert calcular() is primero
+        reloj.return_value = 113.0
+        assert calcular() is not primero
 
 
 def test_ttl_cero_no_reutiliza_el_resultado() -> None:

@@ -35,11 +35,14 @@ def test_ttl_cache_cache_clear_y_expiracion() -> None:
         llamadas += 1
         return valor + llamadas
 
-    with mock.patch("src.cache_ttl.time.monotonic", side_effect=[100.0, 105.0, 111.0, 112.0]):
+    with mock.patch("src.cache_ttl.time.monotonic", return_value=100.0) as reloj:
         assert calcular(1) == 2
+        reloj.return_value = 105.0
         assert calcular(1) == 2
+        reloj.return_value = 111.0
         assert calcular(1) == 3
         calcular.cache_clear()
+        reloj.return_value = 112.0
         assert calcular(1) == 4
 
 
