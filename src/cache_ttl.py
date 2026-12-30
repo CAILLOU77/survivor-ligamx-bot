@@ -32,7 +32,7 @@ def _congelar(valor: Any) -> Any:
 
 
 def ttl_cache(segundos: int = 600) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Cachea cada combinación de ``args`` y ``kwargs`` durante el TTL."""
+    """El TTL de cada combinación de argumentos comienza al terminar el cálculo."""
 
     def deco(fn: Callable[P, R]) -> Callable[P, R]:
         estado: dict[Any, tuple[float, R]] = {}
@@ -41,14 +41,13 @@ def ttl_cache(segundos: int = 600) -> Callable[[Callable[P, R]], Callable[P, R]]
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             if segundos <= 0:
                 return fn(*args, **kwargs)
-            ahora = time.monotonic()
             clave = (_congelar(args), _congelar(kwargs))
             entrada = estado.get(clave)
-            if entrada is None or ahora - entrada[0] >= segundos:
-                valor = fn(*args, **kwargs)
-                estado[clave] = (ahora, valor)
-                return valor
-            return entrada[1]
+            if entrada is not None and time.monotonic() - entrada[0] < segundos:
+                return entrada[1]
+            valor = fn(*args, **kwargs)
+            estado[clave] = (time.monotonic(), valor)
+            return valor
 
         def cache_clear() -> None:
             estado.clear()
