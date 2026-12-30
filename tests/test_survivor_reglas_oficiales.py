@@ -30,6 +30,15 @@ def test_segundo_empate_elimina():
     assert estado["empates"] == 2
 
 
+def test_resultados_fuera_de_orden_respetan_la_jornada():
+    estado = evaluar_temporada([_pick(3, "empate"), _pick(1, "gano"), _pick(2, "perdio")])
+
+    assert estado["sigue_vivo"] is False
+    assert estado["eliminado_en"] == 2
+    assert estado["victorias"] == 1
+    assert estado["racha"] == 1
+
+
 def test_derrota_elimina_y_guarda_jornada():
     estado = evaluar_temporada([_pick(1, "gano"), _pick(2, "perdio")])
 
