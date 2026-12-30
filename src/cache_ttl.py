@@ -22,12 +22,13 @@ def _congelar(valor: Any) -> Any:
     if isinstance(valor, tuple):
         return ("tuple", tuple(_congelar(v) for v in valor))
     if isinstance(valor, (set, frozenset)):
-        return ("set", tuple(sorted((_congelar(v) for v in valor), key=repr)))
+        return ("set", type(valor), tuple(sorted((_congelar(v) for v in valor), key=repr)))
     try:
         hash(valor)
     except TypeError:
         return ("repr", type(valor).__qualname__, repr(valor))
-    return ("hash", valor)
+    # Python considera iguales True, 1 y 1.0, pero la función puede distinguirlos.
+    return ("hash", type(valor), valor)
 
 
 def ttl_cache(segundos: int = 600) -> Callable[[Callable[P, R]], Callable[P, R]]:
@@ -38,10 +39,12 @@ def ttl_cache(segundos: int = 600) -> Callable[[Callable[P, R]], Callable[P, R]]
 
         @wraps(fn)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+            if segundos <= 0:
+                return fn(*args, **kwargs)
             ahora = time.monotonic()
             clave = (_congelar(args), _congelar(kwargs))
             entrada = estado.get(clave)
-            if entrada is None or ahora - entrada[0] > segundos:
+            if entrada is None or ahora - entrada[0] >= segundos:
                 valor = fn(*args, **kwargs)
                 estado[clave] = (ahora, valor)
                 return valor
