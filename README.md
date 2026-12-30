@@ -8,6 +8,10 @@ Asistente **informativo** para decisiones de **Survivor Liga MX** y pronósticos
 de partidos (1X2, Over/Under, BTTS, marcador). **No apuesta ni envía picks
 automáticos**: toda salida es informativa y para revisión humana.
 
+## ¿Qué ocurre si los resultados llegan desordenados?
+
+Reproduce la regresión de orden de eventos con `python -m pytest -q tests/test_survivor_reglas_oficiales.py -k fuera_de_orden`. [Este test](tests/test_survivor_reglas_oficiales.py) entrega resultados desordenados y comprueba que la eliminación se atribuye a la jornada 2, no al orden de llegada del payload.
+
 ## Caso de QA · Evitar cálculos repetidos
 
 [Caché en Python](src/cache_ttl.py) · [Pruebas de regresión](tests/test_cache_robustez.py) · [GitHub Actions](https://github.com/CAILLOU77/survivor-ligamx-bot/actions/workflows/ci.yml) · [Liga MX API](https://github.com/CAILLOU77/ligamx-api)
