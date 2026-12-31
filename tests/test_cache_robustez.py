@@ -53,6 +53,15 @@ def _guardar(path: Path, generado_utc, momios=None) -> None:
     path.write_text(json.dumps(payload), encoding="utf-8")
 
 
+def test_cargar_momios_ignora_archivos_invalidos(tmp_path: Path) -> None:
+    path = tmp_path / "momios.json"
+    for contenido in (b"null", b"[]", b'"texto"', b"42", b"{}", b'{"momios":', b"\xff"):
+        path.write_bytes(contenido)
+        assert cm.cargar_momios(path=path) == {}, contenido
+        assert cm.cargar_momios(max_edad_horas=0, path=path) == {}, contenido
+        assert path.read_bytes() == contenido
+
+
 def test_cargar_momios_acepta_timestamp_reciente(tmp_path: Path) -> None:
     path = tmp_path / "momios.json"
     reciente = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
