@@ -883,7 +883,9 @@ def cargar_momios(max_edad_horas: float = MOMIOS_MAX_EDAD_HORAS, path: Path = MO
         return {}
     try:
         data = json.loads(p.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+        return {}
+    if not isinstance(data, dict):
         return {}
     momios = data.get("momios")
     if not isinstance(momios, dict) or not momios:
